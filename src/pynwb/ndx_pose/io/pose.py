@@ -32,18 +32,20 @@ class PoseEstimationMap(NWBContainerMapper):
 
     @NWBContainerMapper.constructor_arg("device")
     def device(self, builder, manager):
-        """Raise when the GroupBuilder links more than one Device.
+        """Set the constructor arg for 'device' to the single linked Device, and raise when there are several.
 
         Used when constructing a PoseEstimation container from a written file.
 
         ndx-pose 0.4.0 scoped PoseEstimation to a single camera view and named the Device link "device".
-        Data written with earlier versions holds zero or more Device links, each named after its target.
-        HDMF resolves links by type, so a PoseEstimation group that links two cameras would set the
-        'device' constructor arg to a list of Device objects. Raise here with an explanation of how that
-        data is stored as of 0.4.0.
+        Data written with earlier versions holds zero or more Device links, each named after its target
+        (e.g., "camera1"). When such a file is read with ndx-pose >= 0.4.0 loaded, HDMF looks for a link
+        named "device" and does not find it, so construct the single linked Device here instead of relying
+        on HDMF to match the link by type, which HDMF no longer does for named links (hdmf-dev/hdmf#1598).
 
-        Returning NO_OVERRIDE leaves the 'device' constructor arg to HDMF's usual link resolution, which
-        yields the single linked Device, or nothing when no Device is linked.
+        A PoseEstimation group that links two or more cameras cannot be represented with a single 'device'.
+        Raise here with an explanation of how that data is stored as of 0.4.0.
+
+        Returning NO_OVERRIDE when no Device is linked leaves the 'device' constructor arg unset.
         """
         device_links = [link for link in builder.links.values() if issubclass(manager.get_cls(link.builder), Device)]
         if len(device_links) > 1:
@@ -54,6 +56,10 @@ class PoseEstimationMap(NWBContainerMapper):
                 "ndx-pose < 0.4.0 to read this file as written, or rewrite it with each camera view as its own "
                 "PoseEstimation object inside a MultiCameraPoseEstimation object." % len(device_links)
             )
+        if device_links:
+            # manager.construct returns the container already built for this builder, if any, so the result is the
+            # same Device object as, e.g., nwbfile.devices["camera1"].
+            return manager.construct(device_links[0].builder)
         return NO_OVERRIDE
 
     @NWBContainerMapper.constructor_arg("nodes")

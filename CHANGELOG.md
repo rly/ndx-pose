@@ -1,5 +1,14 @@
 # Changelog for ndx-pose
 
+## Upcoming
+
+### Bug fixes
+- Fixed reading files written with ndx-pose < 0.4.0, which store the camera link of `PoseEstimation` under the
+  name of the camera (e.g., `camera1`) instead of `device`. `PoseEstimation.device` is now set from the single
+  linked `Device` instead of relying on HDMF to fill the named link by type, which HDMF no longer does
+  (hdmf-dev/hdmf#1598). Without this fix, `PoseEstimation.device` is `None` for these files with newer HDMF.
+  @oruebel (#71, #72)
+
 ## ndx-pose 0.4.0 (September 30, 2026)
 
 ### Breaking changes
