@@ -5,8 +5,7 @@
 ### Bug fixes
 - `PoseEstimation.device` is set from the single linked `Device` when reading files written with ndx-pose < 0.4.0,
   which store the link under the name of the camera (e.g., `camera1`). This does not depend on how HDMF resolves
-  links that are stored under another name, which changes in the HDMF development version (hdmf-dev/hdmf#1598).
-  @oruebel (#72)
+  links that are stored under another name (see hdmf-dev/hdmf#1598). @oruebel (#72)
 
 ## ndx-pose 0.4.0 (September 30, 2026)
 
