@@ -38,9 +38,8 @@ class PoseEstimationMap(NWBContainerMapper):
 
         ndx-pose 0.4.0 scoped PoseEstimation to a single camera view and named the Device link "device".
         Data written with earlier versions holds zero or more Device links, each named after its target
-        (e.g., "camera1"). When such a file is read with ndx-pose >= 0.4.0 loaded, HDMF looks for a link
-        named "device" and does not find it, so construct the single linked Device here instead of relying
-        on HDMF to match the link by type, which HDMF no longer does for named links (hdmf-dev/hdmf#1598).
+        (e.g., "camera1"). For backwards compatibility, if there is a single Device link, return that
+        Device regardless of what the link is named.
 
         A PoseEstimation group that links two or more cameras cannot be represented with a single 'device'.
         Raise here with an explanation of how that data is stored as of 0.4.0.
